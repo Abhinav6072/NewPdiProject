@@ -124,6 +124,34 @@ function createApp() {
 
 const app = createApp();
 
+async function ensureDbConnected() {
+  if (mongoose.connection.readyState === 1 && global._pdiBackendSeeded) {
+    return;
+  }
+
+  const mongoUri = process.env.MONGODB_URI;
+  if (!mongoUri || mongoUri.includes('<')) {
+    throw new Error('MONGODB_URI environment variable is missing or invalid.');
+  }
+
+  if (mongoose.connection.readyState !== 1) {
+    if (!global._pdiBackendDbPromise) {
+      global._pdiBackendDbPromise = mongoose.connect(mongoUri, {
+        serverSelectionTimeoutMS: 10000,
+      }).catch((err) => {
+        global._pdiBackendDbPromise = null;
+        throw err;
+      });
+    }
+    await global._pdiBackendDbPromise;
+  }
+
+  if (!global._pdiBackendSeeded) {
+    await seedDefaults();
+    global._pdiBackendSeeded = true;
+  }
+}
+
 if (require.main === module) {
   if (
     process.env.NODE_ENV === 'production' &&
@@ -150,4 +178,4 @@ if (require.main === module) {
   app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
 }
 
-module.exports = { app, createApp };
+module.exports = { app, createApp, ensureDbConnected };
