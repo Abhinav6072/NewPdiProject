@@ -125,16 +125,7 @@ async function seedDefaults() {
           isActive: true,
         },
       ],
-      offers: [
-        {
-          title: 'First Booking Launch Offer',
-          code: 'PDI360SAVE',
-          discountText: 'Configurable Offer',
-          description: 'Editable promo text & discount details directly from Admin Panel > Banners & Offers.',
-          validTill: 'Limited Period',
-          isActive: true,
-        },
-      ],
+      offers: [],
       locations: DEFAULT_CITIES,
       vehicleBrands: ['Maruti Suzuki', 'Hyundai', 'Tata', 'Mahindra', 'Toyota', 'Kia', 'Honda', 'Skoda', 'Volkswagen', 'MG', 'BMW', 'Mercedes-Benz'],
       faqs: [
@@ -199,16 +190,14 @@ async function seedDefaults() {
       }];
       changed = true;
     }
-    if (!existingSettings.offers || existingSettings.offers.length === 0) {
-      existingSettings.offers = [{
-        title: 'First Booking Launch Offer',
-        code: 'PDI360SAVE',
-        discountText: 'Configurable Offer',
-        description: 'Editable promo text & discount details directly from Admin Panel > Banners & Offers.',
-        validTill: 'Limited Period',
-        isActive: true,
-      }];
-      changed = true;
+    if (Array.isArray(existingSettings.offers)) {
+      const filteredOffers = existingSettings.offers.filter(
+        (o) => o.title !== 'First Booking Launch Offer' && o.code !== 'PDI360SAVE'
+      );
+      if (filteredOffers.length !== existingSettings.offers.length) {
+        existingSettings.offers = filteredOffers;
+        changed = true;
+      }
     }
     if (changed) await existingSettings.save();
   }

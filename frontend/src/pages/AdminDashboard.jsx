@@ -167,6 +167,10 @@ function AdminDashboard() {
     ['manage', '5. Team, Pricing & Settings', Sliders],
   ];
 
+  if (!user || user.role !== 'Admin') {
+    return null;
+  }
+
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col lg:flex-row">
       {/* Simple, Clear Standalone Admin Sidebar */}

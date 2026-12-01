@@ -2,23 +2,24 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, Link } from 'react-router-dom';
-import { ShieldAlert, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { loginSchema } from '../utils/validationSchemas';
 import { useAuth } from '../context/AuthContext';
 
 function Login({ adminOnly = false }) {
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState('');
-  const { register, setValue, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(loginSchema),
   });
 
   const onSubmit = async (data) => {
     setServerError('');
     try {
-      const user = await login(data);
+      const user = await login({ ...data, portal: adminOnly ? 'admin' : 'client' });
       if (adminOnly && user.role !== 'Admin') {
+        await logout();
         setServerError('Access denied: only Administrator accounts may enter the Admin Panel.');
         return;
       }
@@ -28,11 +29,6 @@ function Login({ adminOnly = false }) {
     } catch (err) {
       setServerError(err.response?.data?.message || 'Login failed');
     }
-  };
-
-  const fillAdminDemo = () => {
-    setValue('email', 'admin@pdi.local');
-    setValue('password', 'Admin@123');
   };
 
   return (
@@ -88,16 +84,7 @@ function Login({ adminOnly = false }) {
         </form>
 
         {adminOnly ? (
-          <div className="mt-5 space-y-3">
-            {import.meta.env.DEV && (
-              <button
-                type="button"
-                onClick={fillAdminDemo}
-                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5"
-              >
-                <ShieldAlert className="w-4 h-4 text-orange-500" /> Quick Fill Default Admin (Dev Only)
-              </button>
-            )}
+          <div className="mt-5">
             <Link
               to="/"
               className="w-full py-2 text-xs text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1"
@@ -106,20 +93,9 @@ function Login({ adminOnly = false }) {
             </Link>
           </div>
         ) : (
-          <>
-            <p className="text-center text-xs text-slate-500 mt-5">
-              New customer? <Link to="/signup" className="text-orange-600 font-semibold hover:underline">Create an account</Link>
-              {' '}•{' '}
-              <Link to="/admin/login" className="text-sky-600 font-semibold hover:underline">Admin Login</Link>
-            </p>
-            {import.meta.env.DEV && (
-              <div className="mt-5 pt-4 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
-                <p className="font-semibold text-slate-700">Dev Seeded Logins:</p>
-                <p>Admin: <code className="bg-slate-100 px-1 rounded">admin@pdi.local</code> / <code className="bg-slate-100 px-1 rounded">Admin@123</code></p>
-                <p>Inspector: <code className="bg-slate-100 px-1 rounded">inspector@pdi.local</code> / <code className="bg-slate-100 px-1 rounded">Inspector@123</code></p>
-              </div>
-            )}
-          </>
+          <p className="text-center text-xs text-slate-500 mt-5">
+            New customer? <Link to="/signup" className="text-orange-600 font-semibold hover:underline">Create an account</Link>
+          </p>
         )}
       </div>
     </div>

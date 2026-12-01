@@ -26,6 +26,7 @@ const signupSchema = z.object({
 const loginSchema = z.object({
   email: z.string().email('Valid email required'),
   password: z.string().min(1, 'Password is required'),
+  portal: z.enum(['client', 'admin']).optional().default('client'),
 });
 
 router.get('/ping', (req, res) => res.json({ message: 'Auth service alive' }));
@@ -87,13 +88,25 @@ router.post('/login', async (req, res) => {
     if (!parsed.success) {
       return res.status(400).json({ message: parsed.error.errors[0]?.message || 'Invalid credentials format' });
     }
-    const { email, password } = parsed.data;
+    const { email, password, portal } = parsed.data;
     const user = await User.findOne({ email: email.toLowerCase().trim(), isDeleted: false }).populate('role');
     if (!user || !user.comparePassword(password)) {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
     if (!user.isActive) {
       return res.status(403).json({ message: 'Account is deactivated. Contact administrator.' });
+    }
+
+    const roleName = resolveRoleName(user.role);
+    if (portal === 'admin' && roleName !== 'Admin') {
+      await logAudit({
+        req,
+        actor: { id: user._id, email: user.email, role: roleName },
+        action: 'UNAUTHORIZED_ADMIN_LOGIN_ATTEMPT',
+        resourceType: 'User',
+        resourceId: user._id,
+      });
+      return res.status(403).json({ message: 'Access denied: only Administrator accounts are authorized for the Admin Panel.' });
     }
 
     const accessToken = generateAccessToken(user);
@@ -104,7 +117,6 @@ router.post('/login', async (req, res) => {
 
     setAuthCookies(res, accessToken, refreshToken);
 
-    const roleName = resolveRoleName(user.role);
     await logAudit({
       req,
       actor: { id: user._id, email: user.email, role: roleName },

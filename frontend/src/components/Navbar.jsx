@@ -124,12 +124,6 @@ function Navbar() {
                 >
                   Sign Up
                 </Link>
-                <Link
-                  to="/admin"
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white"
-                >
-                  <ShieldAlert className="w-3.5 h-3.5" /> Admin Panel
-                </Link>
               </>
             )}
           </div>
@@ -185,9 +179,6 @@ function Navbar() {
                 </Link>
                 <Link to="/signup" onClick={() => setMobileOpen(false)} className="flex-1 text-center py-2 rounded-lg border border-slate-700 text-slate-200 text-sm">
                   Sign Up
-                </Link>
-                <Link to="/admin" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg bg-sky-600 text-white text-sm font-semibold">
-                  Admin
                 </Link>
               </div>
             )}
