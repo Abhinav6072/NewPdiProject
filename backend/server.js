@@ -52,7 +52,16 @@ function createApp() {
     process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '',
   ].filter(Boolean);
 
-  const allowedOrigins = Array.from(new Set([...envOrigins, ...vercelOrigins]));
+  const brandOrigins = [
+    'https://pdi360point.in',
+    'https://www.pdi360point.in',
+    'https://pdi360points.in',
+    'https://www.pdi360points.in',
+    'https://pdi360points.com',
+    'https://www.pdi360points.com',
+  ];
+
+  const allowedOrigins = Array.from(new Set([...envOrigins, ...vercelOrigins, ...brandOrigins]));
 
   app.use(cors({
     origin(origin, callback) {
