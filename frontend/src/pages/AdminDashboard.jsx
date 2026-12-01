@@ -369,8 +369,20 @@ function AdminDashboard() {
                       <tr key={b._id}>
                         <td className="p-3.5 font-mono font-bold">
                           {b.bookingId}
-                          <div className="text-[11px] font-sans text-emerald-700">
-                            {b.paymentStatus} ₹{b.amount} {b.couponCode ? `(${b.couponCode})` : ''}
+                          <div className="text-[11px] font-sans text-emerald-700 flex items-center gap-2 mt-0.5">
+                            <span>{b.paymentStatus} ₹{b.amount} {b.couponCode ? `(${b.couponCode})` : ''}</span>
+                            {b.paymentStatus !== 'Paid' && (
+                              <button
+                                onClick={async () => {
+                                  await axios.post('/api/payments/mark-paid', { bookingId: b.bookingId, gateway: 'Cash / Direct UPI' });
+                                  showToast(`${b.bookingId} marked Paid`);
+                                  loadAll();
+                                }}
+                                className="px-1.5 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-bold"
+                              >
+                                Mark Paid
+                              </button>
+                            )}
                           </div>
                         </td>
                         <td className="p-3.5">

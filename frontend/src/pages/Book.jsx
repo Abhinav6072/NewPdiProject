@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSearchParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import { CheckCircle2, CreditCard, Car, Calendar, User, ShieldCheck, MessageCircle } from 'lucide-react';
+import { CheckCircle2, Car, Calendar, User, ShieldCheck, MessageCircle, Banknote } from 'lucide-react';
 import { bookingSchema } from '../utils/validationSchemas';
 import { useAuth } from '../context/AuthContext';
 import { buildBookingWhatsAppLink } from '../utils/whatsapp';
@@ -16,8 +16,6 @@ function Book() {
   const brands = config?.settings?.vehicleBrands || ['Hyundai', 'Maruti Suzuki', 'Tata', 'Toyota'];
 
   const [createdResult, setCreatedResult] = useState(null);
-  const [paymentDone, setPaymentDone] = useState(null);
-  const [paying, setPaying] = useState(false);
   const [serverError, setServerError] = useState('');
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
@@ -104,25 +102,9 @@ function Book() {
     }
   };
 
-  const handlePayNow = async (gateway) => {
-    if (!createdResult?.bookingId) return;
-    setPaying(true);
-    try {
-      const res = await axios.post('/api/payments/checkout', {
-        bookingId: createdResult.bookingId,
-        gateway,
-      });
-      setPaymentDone(res.data);
-    } catch (err) {
-      setServerError(err.response?.data?.message || 'Payment failed');
-    } finally {
-      setPaying(false);
-    }
-  };
-
   if (createdResult) {
     const waTarget = config?.settings?.whatsappNumber || config?.settings?.supportPhone || '';
-    const liveBookingObj = paymentDone?.booking || createdResult.booking;
+    const liveBookingObj = createdResult.booking;
     const whatsappHref = buildBookingWhatsAppLink(waTarget, liveBookingObj, config?.settings?.brandName);
 
     return (
@@ -131,8 +113,8 @@ function Book() {
           <div className="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5">
             <CheckCircle2 className="w-8 h-8" />
           </div>
-          <h1 className="font-display text-3xl font-bold text-slate-900 mb-2">Booking Confirmed!</h1>
-          <p className="text-slate-600 text-sm mb-6">Save your Booking ID below or send your booking details straight to WhatsApp.</p>
+          <h1 className="font-display text-3xl font-bold text-slate-900 mb-2">Booking Request Received!</h1>
+          <p className="text-slate-600 text-sm mb-6">Save your Booking ID below and send your booking details on WhatsApp for quick slot confirmation.</p>
 
           <div className="bg-slate-950 text-white rounded-2xl p-5 mb-6">
             <p className="text-xs text-slate-400 uppercase tracking-widest">Unique Booking ID</p>
@@ -156,33 +138,14 @@ function Book() {
             </p>
           )}
 
-          {paymentDone ? (
-            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm mb-6">
-              Payment Confirmed! Transaction ID: <strong>{paymentDone.payment?.transactionId}</strong> | Invoice: <strong>{paymentDone.payment?.invoiceNumber}</strong>
-            </div>
-          ) : (
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-6 text-left">
-              <h3 className="font-semibold text-slate-900 text-sm mb-3 flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-orange-500" /> Complete Payment Now (₹{createdResult.booking?.amount})
-              </h3>
-              <div className="flex flex-wrap gap-3">
-                <button
-                  disabled={paying}
-                  onClick={() => handlePayNow('UPI/Card')}
-                  className="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold disabled:opacity-50"
-                >
-                  {paying ? 'Processing...' : 'Pay via UPI / Card'}
-                </button>
-                <button
-                  disabled={paying}
-                  onClick={() => handlePayNow('Razorpay')}
-                  className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold disabled:opacity-50"
-                >
-                  Pay via Razorpay
-                </button>
-              </div>
-            </div>
-          )}
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-6 text-left">
+            <h3 className="font-semibold text-slate-900 text-sm mb-1.5 flex items-center gap-2">
+              <Banknote className="w-4 h-4 text-orange-600" /> Payable Fee: ₹{createdResult.booking?.amount} (Pay on Inspection / Direct UPI)
+            </h3>
+            <p className="text-xs text-slate-700 leading-relaxed">
+              No online advance payment is charged on this page. Our inspection team will contact you to confirm your slot, and payment is collected directly via UPI or Cash during/after inspection.
+            </p>
+          </div>
 
           <div className="flex flex-wrap justify-center gap-3">
             <Link to={`/track?id=${createdResult.bookingId}`} className="px-6 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold">
@@ -400,7 +363,7 @@ function Book() {
                 disabled={isSubmitting}
                 className="w-full py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow-lg shadow-orange-500/20 disabled:opacity-50"
               >
-                {isSubmitting ? 'Creating Booking...' : 'Confirm Inspection Booking'}
+                {isSubmitting ? 'Submitting Booking...' : 'Submit Inspection Booking'}
               </button>
             </div>
           </div>

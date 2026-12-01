@@ -1,22 +1,29 @@
 const express = require('express');
 const Payment = require('../models/Payment');
 const Booking = require('../models/Booking');
-const { authenticate, optionalAuth, authorize } = require('../middleware/auth');
+const { authenticate, authorize } = require('../middleware/auth');
 const { logAudit, notifyUser } = require('../utils/audit');
 
 const router = express.Router();
 
-// Complete payment for a booking
-router.post('/checkout', optionalAuth, async (req, res) => {
+// Online self-checkout disabled (payments are collected directly on inspection and recorded by Admin)
+router.post('/checkout', (req, res) => {
+  res.status(403).json({
+    message: 'Online payment gateway is disabled. Payment is collected directly during inspection and verified by Admin.',
+  });
+});
+
+// Admin: record verified offline / direct UPI payment for a booking
+router.post('/mark-paid', authenticate, authorize('Admin'), async (req, res) => {
   try {
-    const { bookingId, gateway = 'UPI/Card' } = req.body;
+    const { bookingId, gateway = 'Cash / Direct UPI' } = req.body;
     if (!bookingId) return res.status(400).json({ message: 'bookingId is required' });
 
     const booking = await Booking.findOne({ bookingId, isDeleted: false });
     if (!booking) return res.status(404).json({ message: 'Booking not found' });
 
     if (booking.paymentStatus === 'Paid') {
-      return res.status(400).json({ message: 'Booking is already paid' });
+      return res.status(400).json({ message: 'Booking is already marked Paid' });
     }
 
     let payment = await Payment.findOne({ booking: booking._id });
@@ -24,9 +31,9 @@ router.post('/checkout', optionalAuth, async (req, res) => {
       payment = new Payment({
         booking: booking._id,
         bookingId: booking.bookingId,
-        user: booking.userId || req.user?.id || null,
+        user: booking.userId || null,
         customerEmail: booking.customer.email,
-        amount: booking.amount || 1999,
+        amount: booking.amount || 2499,
       });
     }
 
@@ -40,8 +47,8 @@ router.post('/checkout', optionalAuth, async (req, res) => {
       booking.status = 'Confirmed';
       booking.statusHistory.push({
         status: 'Confirmed',
-        note: `Payment confirmed (${payment.transactionId})`,
-        updatedBy: req.user?.id || null,
+        note: `Payment verified by Admin (${payment.transactionId})`,
+        updatedBy: req.user.id,
         updatedAt: new Date(),
       });
     }
@@ -50,24 +57,25 @@ router.post('/checkout', optionalAuth, async (req, res) => {
     if (booking.userId) {
       await notifyUser({
         userId: booking.userId,
-        title: 'Payment Confirmed',
-        message: `Payment of ₹${payment.amount} received for booking ${booking.bookingId}. Invoice: ${payment.invoiceNumber}`,
+        title: 'Payment Verified',
+        message: `Payment of ₹${payment.amount} recorded for booking ${booking.bookingId}. Invoice: ${payment.invoiceNumber}`,
         type: 'payment',
       });
     }
 
     await logAudit({
       req,
-      action: 'PAYMENT_PAID',
+      actor: req.user,
+      action: 'PAYMENT_MARKED_PAID',
       resourceType: 'Payment',
       resourceId: payment.transactionId,
       details: { bookingId: booking.bookingId, amount: payment.amount, gateway },
     });
 
-    res.json({ message: 'Payment confirmed', payment, booking });
+    res.json({ message: 'Payment recorded by Admin', payment, booking });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Payment processing failed' });
+    res.status(500).json({ message: 'Failed to record payment' });
   }
 });
 
