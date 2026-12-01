@@ -4,7 +4,7 @@
   "private": true,
   "description": "PDI 360 Points — Automotive Inspection & Pre-Delivery Management Platform",
   "scripts": {
-    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install",
+    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install --include=dev",
     "build": "npm --prefix frontend run build",
     "vercel-build": "npm --prefix frontend run build",
     "test": "npm --prefix backend test",
