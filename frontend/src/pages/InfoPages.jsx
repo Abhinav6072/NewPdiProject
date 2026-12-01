@@ -137,7 +137,7 @@ export function About() {
             ].map((leader) => (
               <div key={leader.name} className="rounded-3xl p-[2px] bg-gradient-to-br from-orange-500/50 via-slate-300 to-sky-500/50 shadow-md">
                 <div className="bg-white rounded-[22px] p-5 h-full flex flex-col items-center text-center">
-                  <div className="w-44 h-44 rounded-2xl overflow-hidden border-2 border-slate-200 shadow-sm mb-4 bg-slate-900">
+                  <div className="w-full max-w-[260px] aspect-[4/5] rounded-2xl overflow-hidden border-2 border-slate-200 shadow-sm mb-4 bg-slate-900">
                     <img
                       src={leader.img}
                       alt={`${leader.name} — ${leader.role}`}
