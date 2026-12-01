@@ -315,7 +315,7 @@ function Book() {
                       </div>
                       <span className="font-bold text-sm text-slate-900">₹{pkg.price}</span>
                     </div>
-                    <p className="text-xs text-slate-500 mt-1 pl-6">{pkg.checkpointCount} checkpoints • {pkg.durationMinutes} mins</p>
+                    <p className="text-xs text-slate-500 mt-1 pl-6">{pkg.checkpointCount || 360}+ checkpoints • {pkg.durationMinutes} mins</p>
                   </label>
                 ))}
               </div>

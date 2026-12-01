@@ -262,7 +262,7 @@ function Home() {
                 <div className="flex items-center justify-between mb-3">
                   <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${pkg.isPopular ? 'bg-orange-500/20 text-orange-400' : 'bg-slate-100 text-slate-600'
                     }`}>
-                    {pkg.checkpointCount} Checkpoints
+                    {pkg.checkpointCount || 360}+ Checkpoints
                   </span>
                   {pkg.isPopular && (
                     <span className="text-[11px] font-bold uppercase text-amber-400">Most Popular</span>

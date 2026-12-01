@@ -52,7 +52,7 @@ const DEFAULT_PACKAGES = [
     category: 'New Car PDI',
     price: 2499,
     durationMinutes: 90,
-    checkpointCount: 150,
+    checkpointCount: 360,
     description: 'Comprehensive pre-delivery inspection at the dealership before you sign off or register your new vehicle.',
     highlights: ['Paint depth gauge check', 'OBD-II ECU & odometer verification', 'Fluid, tyre & manufacturing date check', 'Same-day digital PDF report'],
     isPopular: true,
@@ -63,7 +63,7 @@ const DEFAULT_PACKAGES = [
     category: 'Used Car Inspection',
     price: 2499,
     durationMinutes: 120,
-    checkpointCount: 200,
+    checkpointCount: 360,
     description: 'Deep mechanical, structural, flood/accident, and road-test evaluation for pre-owned vehicles.',
     highlights: ['Accident & repaint detection', 'Engine & transmission road test', 'Undercarriage rust & leak scan', 'Valuation & defect severity report'],
     isPopular: false,
@@ -74,7 +74,7 @@ const DEFAULT_PACKAGES = [
     category: 'EV & Diagnostics',
     price: 3499,
     durationMinutes: 120,
-    checkpointCount: 175,
+    checkpointCount: 360,
     description: 'Specialized inspection covering HV battery telemetry, thermal management, ADAS sensors, and charging ports.',
     highlights: ['HV battery cell balance & SOH scan', 'ADAS, radar & camera calibration check', 'AC/DC charging port & cable test', 'AI-assisted summary report'],
     isPopular: false,
@@ -210,6 +210,10 @@ async function seedDefaults() {
     await Package.deleteOne({ slug: 'comprehensive-health' });
     await Package.updateOne({ slug: 'new-car-pdi', price: 1999 }, { $set: { price: 2499 } });
     await Package.updateOne({ slug: 'ev-diagnostics', price: 2999 }, { $set: { price: 3499 } });
+    await Package.updateMany(
+      { slug: { $in: ['new-car-pdi', 'used-car-inspection', 'ev-diagnostics'] }, checkpointCount: { $ne: 360 } },
+      { $set: { checkpointCount: 360 } }
+    );
   }
 
   // 4. Seed all Inspection Categories & Checkpoints idempotently

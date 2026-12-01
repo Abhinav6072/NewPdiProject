@@ -6,7 +6,7 @@ const packageSchema = new mongoose.Schema({
   category: { type: String, required: true, trim: true },
   price: { type: Number, required: true, min: 0 },
   durationMinutes: { type: Number, default: 90 },
-  checkpointCount: { type: Number, default: 150 },
+  checkpointCount: { type: Number, default: 360 },
   description: { type: String, required: true },
   highlights: [{ type: String }],
   isPopular: { type: Boolean, default: false },

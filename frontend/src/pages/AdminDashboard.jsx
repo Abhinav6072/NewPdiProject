@@ -68,7 +68,7 @@ function AdminDashboard() {
   const [toast, setToast] = useState('');
 
   const [newUser, setNewUser] = useState({ name: '', email: '', phone: '', password: '', roleName: 'Inspector', specialty: '', assignedLocations: '' });
-  const [newPkg, setNewPkg] = useState({ name: '', slug: '', category: 'New Car PDI', price: 1999, durationMinutes: 90, checkpointCount: 150, description: '' });
+  const [newPkg, setNewPkg] = useState({ name: '', slug: '', category: 'New Car PDI', price: 2499, durationMinutes: 90, checkpointCount: 360, description: '' });
   const [newCp, setNewCp] = useState({ categoryId: '', title: '', severityWeight: 2 });
   const [newBanner, setNewBanner] = useState({ title: '', subtitle: '', badge: 'Special Offer', imageUrl: '', ctaText: 'Book Now', ctaLink: '/book', isActive: true });
   const [newOffer, setNewOffer] = useState({ title: '', code: '', discountText: '', description: '', validTill: '', isActive: true });
@@ -781,7 +781,7 @@ function AdminDashboard() {
                       onSubmit={async (e) => {
                         e.preventDefault();
                         await axios.post('/api/admin/packages', { ...newPkg, slug: newPkg.slug || newPkg.name.toLowerCase().replace(/\s+/g, '-') });
-                        setNewPkg({ name: '', slug: '', category: 'New Car PDI', price: 1999, durationMinutes: 90, checkpointCount: 150, description: '' });
+                        setNewPkg({ name: '', slug: '', category: 'New Car PDI', price: 2499, durationMinutes: 90, checkpointCount: 360, description: '' });
                         await refreshConfig();
                         loadAll();
                       }}

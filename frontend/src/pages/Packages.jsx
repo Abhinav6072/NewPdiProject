@@ -42,7 +42,7 @@ function Packages() {
               <div className="text-3xl font-extrabold mb-3">₹{pkg.price}</div>
               <p className={`text-sm mb-5 ${pkg.isPopular ? 'text-slate-300' : 'text-slate-600'}`}>{pkg.description}</p>
               <div className={`text-xs font-semibold mb-3 flex items-center gap-1.5 ${pkg.isPopular ? 'text-sky-400' : 'text-sky-700'}`}>
-                <ShieldCheck className="w-4 h-4" /> {pkg.checkpointCount} Checkpoints Included
+                <ShieldCheck className="w-4 h-4" /> {pkg.checkpointCount || 360}+ Checkpoints Included
               </div>
               <ul className="space-y-2 mb-6">
                 {(pkg.highlights || []).map((h) => (
