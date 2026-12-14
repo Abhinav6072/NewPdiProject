@@ -24,14 +24,15 @@ const DEFAULT_CATEGORIES = [
 ];
 
 const DEFAULT_CITIES = [
-  'Delhi NCR',
-  'Rohtak',
-  'Hisar',
-  'Rewari',
-  'Ghaziabad',
+  'Delhi',
   'Gurugram',
   'Noida',
   'Greater Noida',
+  'Ghaziabad',
+  'Faridabad',
+  'Rohtak',
+  'Hisar',
+  'Rewari',
   'Ballabhgarh',
   'Hodal',
   'Palwal',
@@ -41,6 +42,7 @@ const DEFAULT_CITIES = [
   'Jaipur',
   'Chandigarh',
   'Meerut',
+  'Other / Outstation',
 ];
 
 const DEFAULT_ADDRESS = '1, Najafgarh Extension, Najafgarh, Delhi, 110043';
@@ -175,7 +177,7 @@ async function seedDefaults() {
       changed = true;
     }
     const currentLocs = existingSettings.locations || [];
-    if (currentLocs.length === 0 || currentLocs.includes('Bengaluru')) {
+    if (currentLocs.length === 0 || currentLocs.includes('Bengaluru') || currentLocs.includes('Delhi NCR')) {
       existingSettings.locations = DEFAULT_CITIES;
       changed = true;
     }

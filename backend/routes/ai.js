@@ -218,6 +218,7 @@ router.post('/support-chat', optionalAuth, async (req, res) => {
       brandName: settings?.brandName || 'PDI 360 points',
       locations: settings?.locations || [],
       packages: packages.map((p) => ({ name: p.name, price: p.price, checkpoints: p.checkpointCount, duration: p.durationMinutes })),
+      pricingZonePolicy: 'Listed base package prices (₹2,499 / ₹3,499) apply STRICTLY within Delhi and Gurugram only. For Noida, Ghaziabad, Faridabad, NCR, and all other outstation cities, extra travel/distance charges apply and the final quote is confirmed on call or WhatsApp.',
       cancellationPolicyHours: settings?.cancellationPolicyHours || 12,
       supportEmail: settings?.supportEmail,
       supportPhone: settings?.supportPhone,
@@ -225,7 +226,7 @@ router.post('/support-chat', optionalAuth, async (req, res) => {
     };
 
     const aiRes = await callAIProvider(
-      'You are the helpful customer support assistant for an automotive Pre-Delivery Inspection (PDI) platform. Answer concisely using ONLY the provided approved company packages, locations, and policies. Never invent prices or unapproved promises. If a request is outside scope, advise opening a Support Ticket or contacting support.',
+      'You are the helpful customer support assistant for an automotive Pre-Delivery Inspection (PDI) platform. Answer concisely using ONLY the provided approved company packages, locations, and policies. Always state clearly that standard listed package prices apply ONLY within Delhi & Gurugram, and outstation/other cities incur additional travel charges. Never invent prices or unapproved promises. If a request is outside scope, advise opening a Support Ticket or contacting support.',
       `Company data: ${JSON.stringify(contextData)}\n\nCustomer question: ${cleanQuery}`
     );
 
@@ -235,10 +236,10 @@ router.post('/support-chat', optionalAuth, async (req, res) => {
     if (!reply) {
       const q = cleanQuery.toLowerCase();
       if (q.includes('price') || q.includes('package') || q.includes('cost') || q.includes('plan')) {
-        const list = packages.map((p) => `• ${p.name}: ₹${p.price} (${p.checkpointCount} checkpoints, ~${p.durationMinutes} mins)`).join('\n');
-        reply = `Here are our current inspection packages:\n${list}\n\nYou can book directly on the Book Inspection page.`;
+        const list = packages.map((p) => `• ${p.name}: ₹${p.price} (${p.checkpointCount}+ checkpoints, ~${p.durationMinutes} mins)`).join('\n');
+        reply = `Here are our current inspection packages (valid for Delhi & Gurugram only):\n${list}\n\nNote: Listed base prices apply strictly within Delhi & Gurugram. For outside Delhi & Gurugram / outstation cities, additional travel charges apply (confirmed on call/WhatsApp).`;
       } else if (q.includes('location') || q.includes('city') || q.includes('where')) {
-        reply = `We currently operate in: ${(settings?.locations || []).join(', ')}.`;
+        reply = `Standard ₹2,499/₹3,499 pricing covers Delhi & Gurugram. We also serve outstation cities (${(settings?.locations || []).join(', ')}) with additional travel charges.`;
       } else if (q.includes('cancel') || q.includes('reschedule') || q.includes('refund')) {
         reply = `You can reschedule or cancel bookings from your Customer Dashboard (policy window: ${settings?.cancellationPolicyHours || 12} hours prior). For refunds, submit a support ticket.`;
       } else if (q.includes('book') || q.includes('whatsapp') || q.includes('how')) {

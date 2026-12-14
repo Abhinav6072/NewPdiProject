@@ -19,7 +19,7 @@ export function AuthProvider({ children }) {
       supportPhone: '+91 97113 12556',
       whatsappNumber: '919711312556',
       headquartersAddress: '1, Najafgarh Extension, Najafgarh, Delhi, 110043',
-      locations: ['Delhi NCR', 'Rohtak', 'Hisar', 'Rewari', 'Ghaziabad', 'Gurugram', 'Noida', 'Greater Noida', 'Ballabhgarh', 'Hodal', 'Palwal', 'Karnal', 'Sonipat', 'Panipat', 'Jaipur', 'Chandigarh', 'Meerut'],
+      locations: ['Delhi', 'Gurugram', 'Noida', 'Greater Noida', 'Ghaziabad', 'Faridabad', 'Rohtak', 'Hisar', 'Rewari', 'Ballabhgarh', 'Hodal', 'Palwal', 'Karnal', 'Sonipat', 'Panipat', 'Jaipur', 'Chandigarh', 'Meerut', 'Other / Outstation'],
       vehicleBrands: ['Maruti Suzuki', 'Hyundai', 'Tata', 'Mahindra', 'Toyota', 'Kia', 'Honda', 'BMW', 'Mercedes-Benz'],
       faqs: [],
       testimonials: [],

@@ -248,6 +248,10 @@ function Home() {
           <p className="text-xs font-bold uppercase tracking-widest text-orange-600 mb-2">Transparent Packages</p>
           <h2 className="font-display text-3xl font-bold text-slate-900">Choose Your Inspection Plan</h2>
           <p className="text-slate-600 text-sm mt-2">All packages and prices are centrally managed in the Admin Panel.</p>
+          <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">
+            <MapPin className="w-4 h-4 text-orange-600 shrink-0" />
+            <span>Base pricing applies strictly for <strong>Delhi &amp; Gurugram</strong> only. Extra travel charges apply for outstation / other cities.</span>
+          </div>
         </div>
         <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
           {packages.map((pkg) => (
@@ -269,12 +273,15 @@ function Home() {
                   )}
                 </div>
                 <h3 className="font-display text-xl font-bold mb-1">{pkg.name}</h3>
-                <div className="text-3xl font-extrabold mb-3">
+                <div className="text-3xl font-extrabold mb-1">
                   ₹{pkg.price}
                   <span className={`text-xs font-normal ml-1 ${pkg.isPopular ? 'text-slate-400' : 'text-slate-500'}`}>
                     / {pkg.durationMinutes} mins
                   </span>
                 </div>
+                <p className={`text-[11px] font-semibold mb-3 ${pkg.isPopular ? 'text-amber-300' : 'text-orange-700'}`}>
+                  Delhi &amp; Gurugram only • Outstation travel charges extra
+                </p>
                 <p className={`text-sm mb-5 leading-relaxed ${pkg.isPopular ? 'text-slate-300' : 'text-slate-600'}`}>
                   {pkg.description}
                 </p>

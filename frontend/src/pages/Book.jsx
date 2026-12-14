@@ -69,6 +69,8 @@ function Book() {
   }, [packages, searchParams, setValue, watch]);
 
   const selectedPackageName = watch('package');
+  const selectedLocation = watch('location');
+  const isStandardZone = /^(delhi|gurugram|gurgaon)$/i.test((selectedLocation || '').trim());
   const selectedPkgObj = packages.find((p) => p.name === selectedPackageName);
   const basePrice = selectedPkgObj?.price || 2499;
   const finalPrice = appliedCoupon ? appliedCoupon.finalAmount : basePrice;
@@ -140,10 +142,10 @@ function Book() {
 
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-6 text-left">
             <h3 className="font-semibold text-slate-900 text-sm mb-1.5 flex items-center gap-2">
-              <Banknote className="w-4 h-4 text-orange-600" /> Payable Fee: ₹{createdResult.booking?.amount} (Pay on Inspection / Direct UPI)
+              <Banknote className="w-4 h-4 text-orange-600" /> Base Fee: ₹{createdResult.booking?.amount}{!/^(delhi|gurugram|gurgaon)$/i.test((createdResult.booking?.location || '').trim()) ? ' + Travel Charges' : ''} (Pay on Inspection / Direct UPI)
             </h3>
             <p className="text-xs text-slate-700 leading-relaxed">
-              No online advance payment is charged on this page. Our inspection team will contact you to confirm your slot, and payment is collected directly via UPI or Cash during/after inspection.
+              No online advance payment is charged on this page. Standard pricing applies within Delhi &amp; Gurugram only (outstation locations incur extra travel charges confirmed on call/WhatsApp). Payment is collected via UPI or Cash during/after inspection.
             </p>
           </div>
 
@@ -266,6 +268,15 @@ function Book() {
                     {locations.map((loc) => <option key={loc} value={loc}>{loc}</option>)}
                   </select>
                   {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location.message}</p>}
+                  {isStandardZone ? (
+                    <p className="text-[11px] font-medium text-emerald-700 mt-1.5">
+                      Standard Delhi &amp; Gurugram rate applies — no extra travel fee.
+                    </p>
+                  ) : (
+                    <p className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1.5">
+                      Outside Delhi &amp; Gurugram ({selectedLocation}): Standard ₹2,499/₹3,499 rate is for Delhi &amp; Gurugram only. Extra travel charges will apply.
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Dealership / Stockyard Info</label>
@@ -351,11 +362,16 @@ function Book() {
                   </div>
                 )}
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-600">Total Fee</span>
+                  <span className="text-sm text-slate-600">{isStandardZone ? 'Total Fee' : 'Base Fee (Delhi/GGM)'}</span>
                   <span className="font-display text-2xl font-extrabold text-slate-900">
-                    ₹{finalPrice}
+                    ₹{finalPrice}{!isStandardZone && <span className="text-xs font-bold text-amber-700 ml-1">+ Travel</span>}
                   </span>
                 </div>
+                <p className={`text-[11px] font-medium pt-1 ${isStandardZone ? 'text-emerald-700' : 'text-amber-800'}`}>
+                  {isStandardZone
+                    ? 'Valid for Delhi & Gurugram'
+                    : `Extra travel charges apply for ${selectedLocation || 'outstation'} (confirmed on call/WhatsApp).`}
+                </p>
               </div>
 
               <button

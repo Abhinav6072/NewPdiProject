@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Clock, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Clock, ShieldCheck, MapPin } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 function Packages() {
@@ -15,6 +15,10 @@ function Packages() {
         <p className="text-slate-400 max-w-xl mx-auto text-sm">
           Choose the inspection plan tailored for your new car PDI, used car purchase, or EV diagnostics.
         </p>
+        <div className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-semibold">
+          <MapPin className="w-4 h-4 text-orange-400 shrink-0" />
+          <span>Listed prices (₹2,499 / ₹3,499) are valid ONLY for Delhi &amp; Gurugram. Outside Delhi &amp; Gurugram / outstation charges apply extra.</span>
+        </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid md:grid-cols-3 gap-6">
@@ -39,7 +43,10 @@ function Packages() {
                 </span>
               </div>
               <h2 className="font-display text-xl font-bold mb-2">{pkg.name}</h2>
-              <div className="text-3xl font-extrabold mb-3">₹{pkg.price}</div>
+              <div className="text-3xl font-extrabold mb-1">₹{pkg.price}</div>
+              <p className={`text-[11px] font-semibold mb-3 ${pkg.isPopular ? 'text-amber-300' : 'text-orange-700'}`}>
+                Valid for Delhi &amp; Gurugram only • Outstation extra
+              </p>
               <p className={`text-sm mb-5 ${pkg.isPopular ? 'text-slate-300' : 'text-slate-600'}`}>{pkg.description}</p>
               <div className={`text-xs font-semibold mb-3 flex items-center gap-1.5 ${pkg.isPopular ? 'text-sky-400' : 'text-sky-700'}`}>
                 <ShieldCheck className="w-4 h-4" /> {pkg.checkpointCount || 360}+ Checkpoints Included
