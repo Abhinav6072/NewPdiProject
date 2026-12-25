@@ -60,6 +60,8 @@ function AdminDashboard() {
   const [tickets, setTickets] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
   const [settings, setSettings] = useState(null);
+  const [locationsText, setLocationsText] = useState('');
+  const [brandsText, setBrandsText] = useState('');
 
   const [aiInsights, setAiInsights] = useState(null);
   const [previewReport, setPreviewReport] = useState(null);
@@ -110,6 +112,8 @@ function AdminDashboard() {
       setTickets(tk.data.tickets || []);
       setAuditLogs(au.data.auditLogs || []);
       setSettings(st.data.settings || null);
+      setLocationsText((st.data.settings?.locations || []).join(', '));
+      setBrandsText((st.data.settings?.vehicleBrands || []).join(', '));
     } catch (err) {
       showToast(err.response?.data?.message || 'Error loading admin data');
     }
@@ -122,10 +126,16 @@ function AdminDashboard() {
   const inspectors = users.filter((u) => u.roleName === 'Inspector' && u.isActive);
 
   const persistSettings = async (updatedSettings, successMsg = 'Saved live to website!') => {
-    const res = await axios.put('/api/admin/settings', updatedSettings);
-    setSettings(res.data.settings);
-    await refreshConfig();
-    showToast(successMsg);
+    try {
+      const res = await axios.put('/api/admin/settings', updatedSettings);
+      setSettings(res.data.settings);
+      setLocationsText((res.data.settings?.locations || []).join(', '));
+      setBrandsText((res.data.settings?.vehicleBrands || []).join(', '));
+      await refreshConfig();
+      showToast(successMsg);
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to save settings');
+    }
   };
 
   const handleBannerImageUpload = async (file) => {
@@ -734,7 +744,18 @@ function AdminDashboard() {
               </div>
 
               {manageSubTab === 'settings' && settings && (
-                <form onSubmit={(e) => { e.preventDefault(); persistSettings(settings, 'Company settings updated live!'); }} className="bg-white rounded-2xl border p-6 space-y-4 max-w-3xl">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const parsedLocations = locationsText.split(',').map((s) => s.trim()).filter(Boolean);
+                    const parsedBrands = brandsText.split(',').map((s) => s.trim()).filter(Boolean);
+                    persistSettings(
+                      { ...settings, locations: parsedLocations, vehicleBrands: parsedBrands },
+                      'Company settings & locations updated live!'
+                    );
+                  }}
+                  className="bg-white rounded-2xl border p-6 space-y-4 max-w-3xl"
+                >
                   <div className="grid sm:grid-cols-2 gap-4 text-sm">
                     <div>
                       <label className="block text-xs font-semibold text-slate-600 mb-1">Company / Brand Name</label>
@@ -761,12 +782,12 @@ function AdminDashboard() {
                       <input type="number" value={settings.cancellationPolicyHours || 12} onChange={(e) => setSettings({ ...settings, cancellationPolicyHours: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl border" />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold text-slate-600 mb-1">Service Cities (comma-separated)</label>
-                      <input value={(settings.locations || []).join(', ')} onChange={(e) => setSettings({ ...settings, locations: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} className="w-full px-3 py-2 rounded-xl border" />
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Service Cities (comma-separated — type commas freely, then click Save)</label>
+                      <textarea rows={3} value={locationsText} onChange={(e) => setLocationsText(e.target.value)} className="w-full px-3 py-2 rounded-xl border text-xs leading-relaxed" />
                     </div>
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-semibold text-slate-600 mb-1">Vehicle Brands (comma-separated)</label>
-                      <input value={(settings.vehicleBrands || []).join(', ')} onChange={(e) => setSettings({ ...settings, vehicleBrands: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} className="w-full px-3 py-2 rounded-xl border" />
+                      <textarea rows={2} value={brandsText} onChange={(e) => setBrandsText(e.target.value)} className="w-full px-3 py-2 rounded-xl border text-xs leading-relaxed" />
                     </div>
                   </div>
                   <button type="submit" className="px-6 py-2.5 rounded-xl bg-orange-500 text-white text-sm font-semibold">Save Settings</button>

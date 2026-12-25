@@ -169,16 +169,30 @@ router.get('/settings', async (req, res) => {
 
 router.put('/settings', async (req, res) => {
   try {
+    const cleanUpdates = { ...req.body };
+    delete cleanUpdates._id;
+    delete cleanUpdates.__v;
+    delete cleanUpdates.tenantId;
+    delete cleanUpdates.createdAt;
+    delete cleanUpdates.updatedAt;
+
+    if (Array.isArray(cleanUpdates.locations)) {
+      cleanUpdates.locations = cleanUpdates.locations.map((s) => String(s).trim()).filter(Boolean);
+    }
+    if (Array.isArray(cleanUpdates.vehicleBrands)) {
+      cleanUpdates.vehicleBrands = cleanUpdates.vehicleBrands.map((s) => String(s).trim()).filter(Boolean);
+    }
+
     const settings = await CompanySettings.findOneAndUpdate(
       { tenantId: 'default' },
-      req.body,
-      { new: true, upsert: true }
+      { $set: cleanUpdates },
+      { new: true, upsert: true, runValidators: true }
     );
     await logAudit({ req, action: 'SETTINGS_UPDATED', resourceType: 'CompanySettings', resourceId: 'default' });
     res.json({ message: 'Company settings updated', settings });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Failed to update settings' });
+    res.status(500).json({ message: err.message || 'Failed to update settings' });
   }
 });
 

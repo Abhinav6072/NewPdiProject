@@ -42,6 +42,24 @@ const DEFAULT_CITIES = [
   'Jaipur',
   'Chandigarh',
   'Meerut',
+  'Mumbai - Virar',
+  'Mumbai - Vasai',
+  'Mumbai - Mira Road',
+  'Mumbai - Borivali',
+  'Mumbai - Andheri',
+  'Mumbai - Bandra',
+  'Mumbai - Dadar',
+  'Mumbai Central',
+  'Mumbai - Ghatkopar',
+  'Mumbai - Muland',
+  'Mumbai - CSMT',
+  'Satna',
+  'Indore',
+  'Dewas',
+  'Jabalpur',
+  'Khandwa',
+  'Gwalior',
+  'Ujjain',
   'Other / Outstation',
 ];
 
@@ -179,6 +197,10 @@ async function seedDefaults() {
     const currentLocs = existingSettings.locations || [];
     if (currentLocs.length === 0 || currentLocs.includes('Bengaluru') || currentLocs.includes('Delhi NCR')) {
       existingSettings.locations = DEFAULT_CITIES;
+      changed = true;
+    } else if (!currentLocs.includes('Mumbai - Virar') || !currentLocs.includes('Indore')) {
+      const merged = Array.from(new Set([...currentLocs.filter((c) => c !== 'Other / Outstation'), ...DEFAULT_CITIES]));
+      existingSettings.locations = merged;
       changed = true;
     }
     if (!existingSettings.heroBanners || existingSettings.heroBanners.length === 0) {
